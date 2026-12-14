@@ -1,17 +1,18 @@
 {
   "master": [
-    "DCENT_MLE",
+    "DCENT_I",
     "GloSAT",
-    "ERA5 ensemble",
-    ["Kadow_ensemble", "HadCRU_MLE", "HadCRUT5"]
+    "ERA5_ERA5 ensemble",
+    ["Berkeley Earth Hires",["HadCRU_MLE", "HadCRUT5"]]
   ],
   "tails": [
-    "DCENT_MLE",
+    "DCENT_I",
     "GloSAT",
-    ["Kadow_ensemble", "HadCRU_MLE", "HadCRUT5"]
+    ["Berkeley Earth Hires",["HadCRU_MLE", "HadCRUT5"]]
   ],
   "heads": [
-    "HadCRUT5",
-    "ERA5 ensemble"
+    "DCENT_I",
+    "ERA5_ERA5 ensemble",
+    ["Berkeley Earth Hires",["HadCRU_MLE", "HadCRUT5"]]
   ]
 }

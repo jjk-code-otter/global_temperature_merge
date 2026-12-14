@@ -1,14 +1,15 @@
 from pathlib import Path
 import xarray as xa
 import numpy as np
+import shutil
 import os
+
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file_long():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
-
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'Kadow_ensemble'
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'Kadow_ensemble'
 
     n_ensemble = 200
     n_months = 2074
@@ -38,4 +39,17 @@ def convert_file_long():
         output[:, 0] = time[:]
         output[:, member + 1] = regional_ts[:]
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, delimiter=",")
+    out_filename = data_file_dir / f"ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.16f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('Kadow ensemble', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_Kadow_ensemble.png')
+
+
+if __name__ == '__main__':
+    convert_file_long()

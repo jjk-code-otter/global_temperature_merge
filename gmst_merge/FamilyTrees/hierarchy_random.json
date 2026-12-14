@@ -2,37 +2,49 @@
   "master": [
     "GloSAT",
     "HadCRUT5",
-    "Berkeley Earth",
+    "Berkeley Earth Hires",
     "HadCRU_MLE",
     "GISTEMP",
-    "Kadow_ensemble",
-    "NOAA v6",
+    "Kadow",
     "NOAA v5.1",
+    "NOAA v61",
     "CMST3",
+    "CMA_GMST",
     "COBE-STEMP3",
+    "DCENT_I",
     "DCENT_MLE",
-    "ERA5 ensemble",
-    "JRA-3Q"
+    "ERA5",
+    "JRA-3Q",
+    "Cooper"
   ],
   "tails": [
     "GloSAT",
     "HadCRUT5",
-    "Berkeley Earth",
+    "Berkeley Earth Hires",
     "HadCRU_MLE",
-    "Kadow_ensemble",
-    "NOAA v6",
+    "Kadow",
     "NOAA v5.1",
+    "NOAA v61",
     "CMST3",
+    "CMA_GMST",
     "COBE-STEMP3",
-    "DCENT_MLE"
+    "DCENT_I",
+    "DCENT_MLE",
+    "Cooper"
   ],
   "heads": [
-      "HadCRUT5",
-      "Berkeley Earth",
-      "CMST3",
-      "GISTEMP",
-      "NOAA v6",
-      "ERA5 ensemble",
-      "JRA-3Q"
-    ]
+    "HadCRUT5",
+    "Berkeley Earth Hires",
+    "HadCRU_MLE",
+    "Kadow",
+    "GISTEMP",
+    "NOAA v61",
+    "CMST3",
+    "CMA_GMST",
+    "COBE-STEMP3",
+    "DCENT_I",
+    "DCENT_MLE",
+    "ERA5",
+    "JRA-3Q"
+  ]
 }

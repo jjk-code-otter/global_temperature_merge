@@ -1,17 +1,19 @@
-from pathlib import Path
 import numpy as np
-import os
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
 
     # https://storage.googleapis.com/berkeley-earth-temperature-hr/global/Global_TAVG_ensemble.txt
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'Berkeley Earth Hires'
+    data_file_dir = DATADIR / 'Berkeley Earth Hires'
     filename = data_file_dir / 'Global_TAVG_ensemble.txt'
+    ts_filename = data_file_dir / f'{timestamp}_Global_TAVG_ensemble.txt'
 
-    nyears = 2024 - 1850 + 1
+    shutil.copy(filename, ts_filename)
+
+    nyears = 2025 - 1850 + 1
     nmonths = 12 * nyears
     nensemble = 10
 
@@ -34,7 +36,7 @@ def convert_file():
             columns = columns[2:]
             ensemble_members = np.array([float(x) for x in columns])
 
-            if year < 2025:
+            if year < 2026:
                 data[count, :] = ensemble_members[:]
                 count += 1
 
@@ -46,4 +48,18 @@ def convert_file():
     output[:, 0] = time[:]
     output[:, 1:] = data[:]
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, fmt='%.4f', delimiter=",")
+    out_filename = data_file_dir / f"ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.4f',
+        delimiter=","
+    )
+
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('Berkeley Earth Hires', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_Berkeley_Earth_Hires.png')
+
+
+if __name__ == '__main__':
+    convert_file()

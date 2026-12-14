@@ -1,24 +1,35 @@
 from pathlib import Path
-import xarray as xa
+import netCDF4
 import numpy as np
-import os
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'HadCRU_MLE'
 
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'Calvert 2024'
-    filename = data_file_dir / 'HadCRU_MLE_v1.3_timeseries_annual_anomalies_ensemble.nc'
+    filename = data_file_dir / "HadCRU_MLE_v1.4_timeseries_annual_anomalies_ensemble.nc"
+    ts_filename = data_file_dir / f"{timestamp}_HadCRU_MLE_v1.4_timeseries_annual_anomalies_ensemble.nc"
 
-    df = xa.open_dataset(filename)
+    shutil.copy(filename, ts_filename)
 
-    ntime = df.surface_temperature_anomaly.shape[1]
-    nemsemble = df.surface_temperature_anomaly.shape[0]
+    data_file = netCDF4.Dataset(filename)
 
-    output = np.zeros((ntime, nemsemble + 1))
-    output[:, 1:] = np.transpose(df.surface_temperature_anomaly.values[:, :])
-    output[:, 0] = np.arange(1850, 1850 + ntime, 1)
-    output = output.astype(np.float16)
+    ensemble = np.transpose(np.ma.getdata(data_file.variables['surface_temperature_anomaly']).data)
+    years = np.arange(1850, 1850 + ensemble.shape[0]).reshape((-1, 1))
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, fmt='%.4f', delimiter=",")
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        np.concatenate((years, ensemble), axis=1),
+        fmt='%.16f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('HadCRU_MLE', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_HadCRU_MLE.png')
+
+
+if __name__ == '__main__':
+    convert_file()

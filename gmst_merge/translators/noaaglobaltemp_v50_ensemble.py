@@ -12,6 +12,8 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 import matplotlib.pyplot as plt
 
+from gmst_merge.config import DATADIR, get_timestamp
+
 
 def plot_map(df):
     variable = df["tas_mean"].isel(time=1776)
@@ -156,10 +158,8 @@ def calculate_time_series(data_array, nyears, plot_map_bool=False):
 
 
 def convert_file_long():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
-
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'NOAA_ensemble'
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'NOAA_ensemble'
 
     # File details
     rows = 72
@@ -198,4 +198,14 @@ def convert_file_long():
 
         os.remove(filename)
 
-        np.savetxt(data_file_dir / "ensemble_time_series.csv", output[:, 0:i + 2], fmt='%.4f', delimiter=",")
+        np.savetxt(
+            data_file_dir / f"{timestamp}_ensemble_time_series.csv",
+            output[:, 0:i + 2],
+            fmt='%.4f',
+            delimiter=","
+        )
+
+
+
+if __name__ == '__main__':
+    convert_file_long()

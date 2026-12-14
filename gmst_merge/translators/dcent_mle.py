@@ -1,24 +1,29 @@
 from pathlib import Path
-import xarray as xa
+import netCDF4
 import numpy as np
-import os
-
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'DCENT_MLE'
+    filename = data_file_dir / 'DCENT_MLE_v1.2_timeseries_annual_anomalies_ensemble.nc'
+    ts_filename = data_file_dir / f'{timestamp}_DCENT_MLE_v1.2_timeseries_annual_anomalies_ensemble.nc'
 
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'DCENT_MLE_v1p1'
-    filename = data_file_dir / 'DCENT_MLE_v1.1_timeseries_annual_anomalies_ensemble.nc'
+    shutil.copy(filename, ts_filename)
 
-    df = xa.open_dataset(filename)
+    data_file = netCDF4.Dataset(filename)
 
-    ntime = df.surface_temperature_anomaly.shape[1]
-    nensemble = df.surface_temperature_anomaly.shape[0]
+    ensemble = np.transpose(np.ma.getdata(data_file.variables['surface_temperature_anomaly']).data)
+    years = np.arange(1850, 1850 + ensemble.shape[0]).reshape((-1, 1))
 
-    output = np.zeros((ntime, nensemble + 1))
-    output[:, 1:] = np.transpose(df.surface_temperature_anomaly.values[:, :])
-    output[:, 0] = np.arange(1850, 1850 + ntime, 1)
-    output = output.astype(np.float16)
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(out_filename, np.concatenate((years, ensemble), axis=1), fmt='%.16f',
+               delimiter=",")
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('DCENT_MLE', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_DCENT_MLE.png')
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, fmt='%.4f', delimiter=",")
+
+if __name__ == '__main__':
+    convert_file()

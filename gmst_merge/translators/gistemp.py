@@ -1,23 +1,33 @@
-from pathlib import Path
-import os
+import numpy as np
+import pandas as pd
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
-
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'GISTEMP'
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'GISTEMP'
     filename = data_file_dir / 'GLB.Ts+dSST.csv'
+    ts_filename = data_file_dir / f'{timestamp}_GLB.Ts+dSST.csv'
 
-    with open(data_file_dir / 'ensemble_time_series.csv', 'w') as o:
-        with open(filename, 'r') as f:
-            for i in range(2):
-                f.readline()
-            for line in f:
-                if "*" not in line:
-                    columns = line.split(',')
-                    year = columns[0]
-                    anomaly = columns[13]
-                    columns = [year, anomaly]
-                    line = ','.join(columns) + '\n'
-                    o.write(line)
+    shutil.copy(filename, ts_filename)
+
+    data_file = pd.read_csv(filename, skiprows=1)
+    data_file = data_file.apply(pd.to_numeric, errors='coerce').to_numpy()
+    data_file = data_file[~np.isnan(data_file[:, 13]), :]
+    output = data_file[:, [0, 13]]
+
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.16f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('GISTEMP', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_GISTEMP.png')
+
+
+if __name__ == '__main__':
+    convert_file()

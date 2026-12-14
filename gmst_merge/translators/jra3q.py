@@ -1,14 +1,15 @@
-from pathlib import Path
 import numpy as np
-import os
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'JRA-3Q'
 
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'JRA-3Q'
     filename = data_file_dir / 'JRA-3Q_tmp2m_global_ts_125_Clim9120.txt'
+    ts_filename = data_file_dir / f'{timestamp}_JRA-3Q_tmp2m_global_ts_125_Clim9120.txt'
+    shutil.copy(filename, ts_filename)
 
     years = []
     anoms = []
@@ -24,6 +25,7 @@ def convert_file():
     years = np.array(years)
     anoms = np.array(anoms)
 
+    # Count out full years only
     nyears = int(len(anoms) / 12)
 
     years = years[:nyears * 12]
@@ -37,4 +39,16 @@ def convert_file():
     output[:, 0] = years[:]
     output[:, 1] = anoms[:]
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, delimiter=",")
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('JRA3Q', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_JRA3Q.png')
+
+
+if __name__ == '__main__':
+    convert_file()

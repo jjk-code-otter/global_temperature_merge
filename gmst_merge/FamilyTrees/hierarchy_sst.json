@@ -1,34 +1,27 @@
 {
   "master": [
-    "DCENT_MLE",
+    ["DCENT_I", "DCENT_MLE"],
+    "CMA_GMST",
     "COBE-STEMP3",
     "GloSAT",
-    ["ERA5 ensemble", "JRA-3Q"],
-    [
-      "CMST3",
-      ["NOAA v5.1", "NOAA v6", "GISTEMP"]
-    ],
-    [
-      "Berkeley Earth",
-      ["Kadow_ensemble", "HadCRU_MLE", "HadCRUT5"]
-    ]
+    ["ERA5", "JRA-3Q"],
+    ["CMST3",[["NOAA v5.1", "NOAA v61"], "GISTEMP"]],
+    ["Berkeley Earth Hires",["Cooper", ["Kadow", "HadCRU_MLE", "HadCRUT5"]]]
   ],
   "tails": [
-    "DCENT_MLE",
-    [
-      ["Kadow_ensemble", "HadCRU_MLE", "HadCRUT5"],
-      "Berkeley Earth"
-    ],
-    [
-      "CMST3",
-      ["NOAA v5.1", "NOAA v6"]
-    ],
+    ["DCENT_I", "DCENT_MLE"],
+    "CMA_GMST",
     "COBE-STEMP3",
-    "GloSAT"
+    "GloSAT",
+    ["CMST3",["NOAA v5.1", "NOAA v61"]],
+    ["Berkeley Earth Hires",["Cooper", ["Kadow", "HadCRU_MLE", "HadCRUT5"]]]
   ],
   "heads": [
-    ["HadCRUT5", "Berkeley Earth"],
-    ["CMST3",["NOAA v6", "GISTEMP"]],
-    ["ERA5 ensemble", "JRA-3Q"]
+    ["DCENT_I", "DCENT_MLE"],
+    "CMA_GMST",
+    "COBE-STEMP3",
+    ["ERA5", "JRA-3Q"],
+    ["CMST3",["NOAA v61", "GISTEMP"]],
+    ["Berkeley Earth Hires",["Kadow", "HadCRU_MLE", "HadCRUT5"]]
   ]
 }

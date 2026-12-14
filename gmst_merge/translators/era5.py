@@ -1,30 +1,15 @@
-#  Global Temperature Merge - a package for merging global temperature datasets.
-#  Copyright \(c\) 2025 John Kennedy
-#
-#  This program is free software: you can redistribute it and/or modify
-#  it under the terms of the GNU General Public License as published by
-#  the Free Software Foundation, either version 3 of the License, or
-#  (at your option) any later version.
-#
-#  This program is distributed in the hope that it will be useful,
-#  but WITHOUT ANY WARRANTY; without even the implied warranty of
-#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-#  GNU General Public License for more details.
-#
-#  You should have received a copy of the GNU General Public License
-#  along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
-from pathlib import Path
 import numpy as np
-import os
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'ERA5'
+    filename = data_file_dir / 'C3S_Bulletin_temp_202512_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_data.csv'
+    ts_filename = data_file_dir / f'{timestamp}_C3S_Bulletin_temp_202512_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_data.csv'
 
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'ERA5'
-    filename = data_file_dir / 'C3S_Bulletin_temp_202507_Fig1b_timeseries_anomalies_ref1991-2020_global_allmonths_data.csv'
+    shutil.copyfile(filename, ts_filename)
 
     years = []
     anoms = []
@@ -53,11 +38,31 @@ def convert_file():
     output[:, 0] = years[:]
     output[:, 1] = anoms[:]
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, delimiter=",")
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.4f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('ERA5', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_ERA5.png')
 
     output = np.zeros((nyears, 2))
 
     output[:, 0] = years[:]
     output[:, 1] = anoms[:] * 0.0 + 0.03
 
-    np.savetxt(data_file_dir / "uncertainty_time_series.csv", output, delimiter=",")
+    out_filename = data_file_dir / "uncertainty_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_uncertainty_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.4f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+
+if __name__ == '__main__':
+    convert_file()

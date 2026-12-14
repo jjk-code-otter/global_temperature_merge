@@ -2,25 +2,26 @@
   "master": [
     "GloSAT",
     "HadCRUT5",
-    "Berkeley Earth",
+    "Berkeley Earth Hires",
     "HadCRU_MLE",
-    "Kadow_ensemble",
-    "DCENT_MLE",
-    "ERA5 ensemble",
+    "Kadow",
+    "Cooper",
+    "ERA5",
     "JRA-3Q"
   ],
   "tails": [
     "GloSAT",
     "HadCRUT5",
-    "Berkeley Earth",
+    "Berkeley Earth Hires",
     "HadCRU_MLE",
-    "Kadow_ensemble",
-    "DCENT_MLE"
+    "Kadow",
+    "Cooper"
   ],
   "heads": [
       "HadCRUT5",
-      "Berkeley Earth",
-      "ERA5 ensemble",
+      "Berkeley Earth Hires",
+      "HadCRU_MLE",
+      "ERA5",
       "JRA-3Q"
     ]
 }

@@ -1,40 +1,42 @@
 from pathlib import Path
+import netCDF4
 import numpy as np
-import os
-
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'HadCRUT5'
+    filename = data_file_dir / f'HadCRUT.5.1.0.0.analysis.ensemble_series.global.annual.nc'
+    ts_filename = data_file_dir / f'{timestamp}_HadCRUT.5.1.0.0.analysis.ensemble_series.global.annual.nc'
 
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'HadCRUT5'
-    filename = data_file_dir / 'HadCRUT.5.0.2.0.analysis.ensemble_series.global.annual.csv'
+    shutil.copy(filename, ts_filename)
 
-    with open(data_file_dir / 'ensemble_time_series.csv', 'w') as o:
-        with open(filename, 'r') as f:
-            f.readline()
-            for line in f:
-                columns = line.split(',')
-                year = [columns[0]]
+    data_file = netCDF4.Dataset(filename)
 
-                # Convert the ensemble to a numpy array
-                ensemble = [float(x) for x in columns[3:]]
-                ensemble = np.array(ensemble)
+    ensemble = np.transpose(data_file.variables['tas'][:].filled(np.nan))
+    coverage_unc = np.transpose(data_file.variables['coverage_unc'][:].filled(np.nan))
+    scaling_factor = np.divide(np.sqrt(np.square(coverage_unc)+np.var(ensemble,axis=1,ddof=1)),np.std(ensemble,axis=1,ddof=1)).reshape(-1,1)
+    mean = np.mean(ensemble,axis=1).reshape(-1,1)
+    ensemble = np.multiply(ensemble-mean,scaling_factor)+mean
+    years = np.arange(1850,1850+ensemble.shape[0]).reshape(-1,1)
 
-                coverage_unc = float(columns[2])  # Coverage uncertainty is one sigma according to the file
+    combined = np.concatenate((years,ensemble),axis=1)
 
-                ensemble_std = np.std(ensemble, ddof=1)  # Have to account for dof
-                ensemble_mean = np.mean(ensemble)
+    # Just to 2025
+    combined = combined[0:176, :]
 
-                total_unc = np.sqrt(coverage_unc ** 2 + ensemble_std ** 2)
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        combined,
+        fmt='%.16f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('HadCRUT5', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_HadCRUT5.png')
 
-                # Scale the ensemble deviations from the mean to include coverage uncertainty
-                ensemble = ensemble_mean + ((total_unc / ensemble_std) * (ensemble - ensemble_mean))
-                ensemble = ensemble.tolist()
-                ensemble = [f'{x:.4f}' for x in ensemble]
 
-                columns = year + ensemble
-
-                line = ','.join(columns)
-                line += '\n'
-                o.write(line)
+if __name__ == '__main__':
+    convert_file()

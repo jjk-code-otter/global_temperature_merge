@@ -1,14 +1,15 @@
-from pathlib import Path
 import numpy as np
-import os
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
-
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'ERA5 ensemble'
+    timestamp = get_timestamp()
+    data_file_dir = DATADIR / 'ERA5 ensemble'
     filename = data_file_dir / 'T2m_era51_time_series_from_1940.txt'
+    ts_filename = data_file_dir / f'{timestamp}_T2m_era51_time_series_from_1940.txt'
+
+    shutil.copy(filename, ts_filename)
 
     with open(filename, "rb") as f:
         num_lines = sum(1 for _ in f)
@@ -58,4 +59,17 @@ def convert_file():
         output[:, i + 1] = np.mean(data[:, i].reshape((nyears, 12)), axis=1)
         output[:, i + 1] = output[:, i + 1] - np.mean(output[:, i + 1])
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, fmt='%.4f', delimiter=",")
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.4f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('ERA5 ensemble', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_ERA5_ensemble.png')
+
+
+if __name__ == '__main__':
+    convert_file()

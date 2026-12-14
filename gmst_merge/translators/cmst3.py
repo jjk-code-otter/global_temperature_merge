@@ -1,14 +1,15 @@
-from pathlib import Path
 import numpy as np
-import os
+import shutil
+from gmst_merge.config import DATADIR, get_timestamp, quick_plot
 
 
 def convert_file():
-    data_dir_env = os.getenv('DATADIR')
-    DATA_DIR = Path(data_dir_env)
+    timestamp = get_timestamp()
 
-    data_file_dir = DATA_DIR / 'ManagedData' / 'Data' / 'CMST3'
+    data_file_dir = DATADIR / 'CMST3'
     filename = data_file_dir / 'CMST_3.0.csv'
+    ts_filename = data_file_dir / f'{timestamp}_CMST_3.0.csv'
+    shutil.copy(filename, ts_filename)
 
     years = []
     anoms = []
@@ -19,7 +20,7 @@ def convert_file():
             columns = line.split(',')
             years.append(int(columns[0]))
             anoms.append(float(columns[1]))
-            uncertainties.append(float(columns[2]))
+            uncertainties.append(float(columns[2]) / 1.96)
 
     years = np.array(years)
     anoms = np.array(anoms)
@@ -32,11 +33,32 @@ def convert_file():
     output[:, 0] = years[:]
     output[:, 1] = anoms[:]
 
-    np.savetxt(data_file_dir / "ensemble_time_series.csv", output, fmt='%.4f', delimiter=",")
+    out_filename = data_file_dir / "ensemble_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_ensemble_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.4f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+    quick_plot('CMST', ts_out_filename, f'../Figures/BasicInputPlots/{timestamp}_CMST.png')
 
     output = np.zeros((nyears, 2))
 
     output[:, 0] = years[:]
     output[:, 1] = uncertainties[:]
 
-    np.savetxt(data_file_dir / "uncertainty_time_series.csv", output, fmt='%.4f', delimiter=",")
+    out_filename = data_file_dir / "uncertainty_time_series.csv"
+    ts_out_filename = data_file_dir / f"{timestamp}_uncertainty_time_series.csv"
+    np.savetxt(
+        out_filename,
+        output,
+        fmt='%.4f',
+        delimiter=","
+    )
+    shutil.copy(out_filename, ts_out_filename)
+
+
+if __name__ == '__main__':
+    convert_file()

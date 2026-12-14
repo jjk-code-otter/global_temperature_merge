@@ -74,7 +74,7 @@ class Dataset:
         self.n_time = len(self.time)
         self.n_ensemble = self.data.shape[1]
         self.name = name
-        self.end_year = 2024
+        self.end_year = 2025
 
     def __str__(self):
         return self.name
@@ -88,7 +88,7 @@ class Dataset:
         return False
 
     @staticmethod
-    def read_csv(name, data_dir, header=None):
+    def read_csv(name, data_dir, header=None, end_year=None):
         """
         Read a file from the data directory
 
@@ -101,7 +101,13 @@ class Dataset:
         filestub = 'ensemble_time_series.csv'
         df = pd.read_csv(data_dir / name / filestub, header=header)
         df = df.to_numpy()
-        return Dataset(df, name=name)
+
+        ds = Dataset(df, name=name)
+        if end_year is None:
+            return ds
+        else:
+            start_year = ds.get_start_year()
+            return ds.select_year_range(start_year, end_year)
 
     def read_csv_from_file(filename, name, header=None):
         """
@@ -530,7 +536,7 @@ class Dataset:
         """
         mn = self.get_ensemble_mean().astype(np.float16)
         sd = self.get_ensemble_std().astype(np.float16)
-        tm = self.time.astype(np.int)
+        tm = self.time.astype(np.int16)
         df = pd.DataFrame({'time': tm, 'mean': mn, 'std': sd})
         df.to_csv(filename, sep=',', encoding='utf-8')
 
@@ -670,7 +676,7 @@ class Dataset:
             plt.text(year, 0.5 - 0.025 - 0.02, f'{year}', ha='center', va='top', fontsize=20)
         plt.axis('off')
         plt.gca().set_ylim(0.4, 1.6)
-        plt.gca().set_xlim(1980, 2024)
+        plt.gca().set_xlim(1980, 2025)
         plt.savefig(filename, bbox_inches='tight')
         plt.close()
 

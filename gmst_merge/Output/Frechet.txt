@@ -1,0 +1,7 @@
+large_ensemble: 7.031934756707159e-10
+medium_ensemble: 0.01442201914652549
+small_ensemble: 0.1393092772631413
+clustered_ensemble: 0.09505110049173188
+thinned_ensemble: 0.1076012060226539
+balanced_ensemble: 0.11783314145700073
+rescaled_ensemble: 0.11310856339264327
